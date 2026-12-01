@@ -10,7 +10,7 @@
 
 ### Phase 2: Composition & Structured Data
 - [ ] **6. Chains (LCEL)** — LangChain Expression Language (`|` pipe operator), `RunnableParallel`, `RunnablePassthrough`, and `RunnableLambda`.
-- [ ] **7. Output Parsers** — `StrOutputParser`, `JsonOutputParser`, and legacy parsing patterns.
+- [ ] **7. Output Parsers** — `StrOutputParser`, `JsonOutputParser`, `PydanticOutputParser` and legacy parsing patterns.
 - [ ] **8. Structured Output** — Enforcing schemas with `.with_structured_output()` using Pydantic models and TypedDicts.
 - [ ] **9. Streaming Model Responses** — Synchronous and asynchronous streaming (`.stream()`, `.astream()`, and `.astream_events()`).
 
