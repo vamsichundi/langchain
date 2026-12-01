@@ -9,7 +9,7 @@
 7. langchain_mcp_adapters.client
 8. langchain_community.utilities
 9. langchain_core
-10. langchain_core.prompts, langchain_core.messages,
+10. langchain_core.prompts, langchain_core.messages, langchain_core.output_parsers, langchain_core.exceptions
 11. langgraph.types
 12. langgraph.runtime
 13. langgraph.checkpoint.memory
