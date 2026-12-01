@@ -50,17 +50,18 @@
 8. Structured Output
 9. Creating/Invoking agent in Langchain
 10. Modules in langchain (LLM model wrappers)
-11. Messages in Langchain
-12. Multi Modal messages in Langchain
-13. System Prompts in Langchain
-14. Tools in Langchain
-15. Short term Memory in langchain
-16. Context
-17. state
-18. Streaming data From model response
-19. Multi Agent systems
-20. Middlewares
-21. HumanIn Loop
-22. Managing Long Conversations
-23. Dynamic Agents
-24. AgentChat UI
+11. Agents executor
+12. Messages in Langchain
+13. Multi Modal messages in Langchain
+14. System Prompts in Langchain
+15. Tools in Langchain
+16. Short term Memory in langchain
+17. Context
+18. state
+19. Streaming data From model response
+20. Multi Agent systems
+21. Middlewares
+22. HumanIn Loop
+23. Managing Long Conversations
+24. Dynamic Agents
+25. AgentChat UI
