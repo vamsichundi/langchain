@@ -19,7 +19,8 @@
 17. langchain_core.output_parsers,
 18. langchain_core.exceptions
 19. langchain_core.tools
-20. langchain_core.utils.function_calling
+20. langchain_core.embeddings
+21. langchain_core.utils.function_calling
 
 ### Python useful packages and how to use
 
