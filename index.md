@@ -12,13 +12,14 @@
 10. langgraph.runtime
 11. langgraph.checkpoint.memory
 12. tavily
-13. langchain_core
-14. langchain_core.prompts,
-15. langchain_core.messages,
-16. langchain_core.output_parsers,
-17. langchain_core.exceptions
-18. langchain_core.tools
-19. langchain_core.utils.function_calling
+13. from langchain_classic.agents import AgentExecutor, create_tool_calling_agent
+14. langchain_core
+15. langchain_core.prompts,
+16. langchain_core.messages,
+17. langchain_core.output_parsers,
+18. langchain_core.exceptions
+19. langchain_core.tools
+20. langchain_core.utils.function_calling
 
 ### Python useful packages and how to use
 
