@@ -8,12 +8,17 @@
 6. langchain.agents.middleware
 7. langchain_mcp_adapters.client
 8. langchain_community.utilities
-9. langchain_core
-10. langchain_core.prompts, langchain_core.messages, langchain_core.output_parsers, langchain_core.exceptions
-11. langgraph.types
-12. langgraph.runtime
-13. langgraph.checkpoint.memory
-14. tavily
+9. langgraph.types
+10. langgraph.runtime
+11. langgraph.checkpoint.memory
+12. tavily
+13. langchain_core
+14. langchain_core.prompts,
+15. langchain_core.messages,
+16. langchain_core.output_parsers,
+17. langchain_core.exceptions
+18. langchain_core.tools
+19. langchain_core.utils.function_calling
 
 ### Python useful packages and how to use
 
