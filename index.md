@@ -20,7 +20,8 @@
 18. langchain_core.exceptions
 19. langchain_core.tools
 20. langchain_core.embeddings
-21. langchain_core.utils.function_calling
+21. langchain_core.documents
+22. langchain_core.utils.function_calling
 
 ### Python useful packages and how to use
 
