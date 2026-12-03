@@ -36,6 +36,20 @@ from langchain.agents.middleware import ToolErrorMiddleware, ToolCallRequest
 | LLM Tool Selector | `LLMToolSelectorMiddleware` | Use an LLM to intelligently select relevant tools before calling the main model. |
 | LLM Tool Emulator | `LLMToolEmulatorMiddleware` | Emulate tool execution using an LLM for testing purposes, replacing actual tool calls |
 | PII Detection | `PIIMiddleware` | Detect and handle Personally Identifiable Information (PII) in conversations using configurable strategies |
+
+
+We have other middlewares 
+
+| Key | Name |
+| ---- | --- | 
+| Model router | `ModelRouterMiddleware` | 
+| Auto Mode | `AutoModeMiddleware` |
+| Shell tool | `ShellToolMiddleware` |
+| File System | `FileSystemMiddleware` |
+| File Search | `FileSearchMiddleware` |
+| Sub agent | `SubagentMiddleware` |
+| Provider Tool Search | `ProviderToolSearch` |
+
 ### `ToolErrorMiddleware`
 
 ```python
