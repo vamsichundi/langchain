@@ -30,6 +30,7 @@ from langchain.agents.middleware import ToolErrorMiddleware, ToolCallRequest
 | Modal Retry | `ModelRetryMiddleware` | Automatically retry failed model calls with configurable exponential backoff. |
 | Modal Call Limit | `ModelCallLimitMiddleware` | Limit the number of model calls to prevent infinite loops or excessive costs |
 | Modal Refusal | `ModelRefusalMiddleware` | Raise ModelRefusalError when the model refuses, instead of returning the refusal as the agent’s final answer. Providers report a refusal, such as a safety-policy refusal, as a successful response, so without this middleware the agent run ends as if it succeeded |
+| Summarization | ```SummarizationMiddleware``` | Automatically summarize conversation history when approaching token limits, preserving recent messages while compressing older context |
 ### `ToolErrorMiddleware`
 
 ```python
@@ -128,6 +129,7 @@ agent = create_agent(
         ),
     ],
 )
+```
 
 ### `ModelFallbackMiddleware` and `ModelRefusalMiddleware`
 
@@ -143,7 +145,7 @@ agent = create_agent(
 ```
 List ModelRefusalMiddleware after ModelFallbackMiddleware so the fallback catches the error and retries on the next model. ModelRetryMiddleware does not retry refusals
 
-** Handling a refusal ** 
+**Handling a refusal** 
 - Catch the error and continue
     ```python
     try:
@@ -153,4 +155,41 @@ List ModelRefusalMiddleware after ModelFallbackMiddleware so the fallback catche
     ```
 - Fall back to another model
 - Reply to the user after fallback
+   To reply to the user instead of failing the run when every model refuses, add a middleware before ModelFallbackMiddleware that catches the error:
+  ```python
+      @wrap_model_call
+      def reply_on_refusal(request: ModelRequest, handler: Callable[[ModelRequest], ModelResponse],) -> ModelResponse:
+        try:
+            return handler(request)
+        except ModelRefusalError:
+            # Every model refused: reply to the user instead of failing the run
+            return ModelResponse(result=[AIMessage("I cannot help with that request.")])
+    
+    
+      agent = create_agent(
+            model="claude-sonnet-5-5",
+            tools=[],
+            middleware=[
+                reply_on_refusal,
+                ModelFallbackMiddleware("gpt-6.1-sol"),
+                ModelRefusalMiddleware(),
+            ],
+      )
+  ```
 - Write custom handling
+
+### `SummarizationMiddleware`
+
+```python
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[your_weather_tool, your_calculator_tool],
+    middleware=[
+        SummarizationMiddleware(
+            model="gpt-5.4-mini",
+            trigger=("tokens", 4000),
+            keep=("messages", 20),
+        ),
+    ],
+)
+```
