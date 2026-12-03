@@ -30,7 +30,10 @@ from langchain.agents.middleware import ToolErrorMiddleware, ToolCallRequest
 | Modal Retry | `ModelRetryMiddleware` | Automatically retry failed model calls with configurable exponential backoff. |
 | Modal Call Limit | `ModelCallLimitMiddleware` | Limit the number of model calls to prevent infinite loops or excessive costs |
 | Modal Refusal | `ModelRefusalMiddleware` | Raise ModelRefusalError when the model refuses, instead of returning the refusal as the agent’s final answer. Providers report a refusal, such as a safety-policy refusal, as a successful response, so without this middleware the agent run ends as if it succeeded |
-| Summarization | ```SummarizationMiddleware``` | Automatically summarize conversation history when approaching token limits, preserving recent messages while compressing older context |
+| Summarization | `SummarizationMiddleware` | Automatically summarize conversation history when approaching token limits, preserving recent messages while compressing older context |
+| Human-in-the-loop | `HumanInTheLoopMiddleware` | Pause agent execution for human approval, editing, or rejection of tool calls before they execute ( requires a checkpointer to maintain state across interruptions.)|
+| To-Do list | `TodoListMiddleware` | Equip agents with task planning and tracking capabilities for complex multi-step tasks |
+
 ### `ToolErrorMiddleware`
 
 ```python
@@ -191,5 +194,43 @@ agent = create_agent(
             keep=("messages", 20),
         ),
     ],
+)
+```
+
+### `HumanInTheLoopMiddleware`
+
+```python
+def your_read_email_tool(email_id: str) -> str:
+    """Mock function to read an email by its ID."""
+    return f"Email content for ID: {email_id}"
+
+def your_send_email_tool(recipient: str, subject: str, body: str) -> str:
+    """Mock function to send an email."""
+    return f"Email sent to {recipient} with subject '{subject}'"
+
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[your_read_email_tool, your_send_email_tool],
+    checkpointer=InMemorySaver(),
+    middleware=[
+        HumanInTheLoopMiddleware(
+            interrupt_on={
+                "your_send_email_tool": {
+                    "allowed_decisions": ["approve", "edit", "reject"],
+                },
+                "your_read_email_tool": False,
+            }
+        ),
+    ],
+)
+```
+
+### `TodoListMiddleware`
+
+```python
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[read_file, write_file, run_tests],
+    middleware=[TodoListMiddleware()],
 )
 ```
