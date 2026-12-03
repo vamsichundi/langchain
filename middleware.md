@@ -33,7 +33,9 @@ from langchain.agents.middleware import ToolErrorMiddleware, ToolCallRequest
 | Summarization | `SummarizationMiddleware` | Automatically summarize conversation history when approaching token limits, preserving recent messages while compressing older context |
 | Human-in-the-loop | `HumanInTheLoopMiddleware` | Pause agent execution for human approval, editing, or rejection of tool calls before they execute ( requires a checkpointer to maintain state across interruptions.)|
 | To-Do list | `TodoListMiddleware` | Equip agents with task planning and tracking capabilities for complex multi-step tasks |
-
+| LLM Tool Selector | `LLMToolSelectorMiddleware` | Use an LLM to intelligently select relevant tools before calling the main model. |
+| LLM Tool Emulator | `LLMToolEmulatorMiddleware` | Emulate tool execution using an LLM for testing purposes, replacing actual tool calls |
+| PII Detection | `PIIMiddleware` | Detect and handle Personally Identifiable Information (PII) in conversations using configurable strategies |
 ### `ToolErrorMiddleware`
 
 ```python
@@ -232,5 +234,66 @@ agent = create_agent(
     model="gpt-6.1-sol",
     tools=[read_file, write_file, run_tests],
     middleware=[TodoListMiddleware()],
+)
+```
+
+### `LLMToolSelectorMiddleware`
+
+```python
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[tool1, tool2, tool3, tool4, tool5, ...],
+    middleware=[
+        LLMToolSelectorMiddleware(
+            model="gpt-5.4-mini",
+            max_tools=3,
+            always_include=["search"],
+        ),
+    ],
+)
+```
+
+### `PIIMiddleware`
+
+```python
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[],
+    middleware=[
+        PIIMiddleware("email", strategy="redact", apply_to_input=True),
+        PIIMiddleware("credit_card", strategy="mask", apply_to_input=True),
+    ],
+)
+```
+### `PIIMiddleware` (Custom SSN Detector)
+
+```python
+def detect_ssn(content: str) -> list[PIIMatch]:
+    """Detect SSNs with validation."""
+    matches: list[PIIMatch] = []
+    pattern = r"\d{3}-\d{2}-\d{4}"
+    for match in re.finditer(pattern, content):
+        ssn = match.group(0)
+        # Validate: first 3 digits shouldn't be 000, 666, or 900-999
+        first_three = int(ssn[:3])
+        if first_three not in [0, 666] and not (900 <= first_three <= 999):
+            matches.append({
+                "type": "ssn",
+                "value": ssn,
+                "start": match.start(),
+                "end": match.end(),
+            })
+    return matches
+
+agent3 = create_agent(
+    model="gpt-6.1-sol",
+    tools=[],
+    middleware=[
+        PIIMiddleware(
+            "ssn",
+            detector=detect_ssn,
+            strategy="hash",
+        ),
+    ],
 )
 ```
