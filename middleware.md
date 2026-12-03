@@ -15,7 +15,142 @@ Middleware exposes hooks before and after each of those steps:
 
 LangChain provides prebuilt middleware for common use cases. Each middleware is production-ready and configurable for your specific needs.
 
-| Key | Name |
-| --- | --- |
-| Tool Error | `ToolErrorMiddleware` |
-| Tool Retry | `ToolRetryMiddleware` |
+Example: 
+
+```python
+from langchain.agents.middleware import ToolErrorMiddleware, ToolCallRequest
+```
+
+| Key | Name | Description |
+| ---- | --- | --- |
+| Tool Error | `ToolErrorMiddleware` | Catch exceptions raised during tool execution and convert them into errors that the model can see and recover instead of halting the agent run. |
+| Tool Retry | `ToolRetryMiddleware` | Automatically retry failed tool calls with configurable exponential backoff |
+|.Tool Call Limit | `ToolCallLimitMiddleware` | Control agent execution by limiting the number of tool calls, either globally across all tools or for specific tools. |
+| Modal Fallback | `ModelFallbackMiddleware` | Automatically fallback to alternative models when the primary model fails |
+| Modal Retry | `ModelRetryMiddleware` | Automatically retry failed model calls with configurable exponential backoff. |
+| Modal Call Limit | `ModelCallLimitMiddleware` | Limit the number of model calls to prevent infinite loops or excessive costs |
+| Modal Refusal | `ModelRefusalMiddleware` | Raise ModelRefusalError when the model refuses, instead of returning the refusal as the agent’s final answer. Providers report a refusal, such as a safety-policy refusal, as a successful response, so without this middleware the agent run ends as if it succeeded |
+### `ToolErrorMiddleware`
+
+```python
+def on_error(exc: Exception, request: ToolCallRequest) -> str | None:
+    if isinstance(exc, ValueError):
+        return f"`{request.tool_call['name']}` failed with {type(exc).__name__}."
+    # propagate everything else
+
+
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[your_tools],
+    middleware=[ToolErrorMiddleware(on_error)],
+)
+```
+
+### `ToolRetryMiddleware`
+
+```python
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[search_tool, database_tool],
+    middleware=[
+        ToolRetryMiddleware(
+            max_retries=3,
+            backoff_factor=2.0,
+            initial_delay=1.0,
+        ),
+    ],
+)
+```
+
+### `ToolCallLimitMiddleware`
+
+```python
+
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[search_tool, database_tool],
+    middleware=[
+        # Global limit
+        ToolCallLimitMiddleware(thread_limit=20, run_limit=10),
+        # Tool-specific limit
+        ToolCallLimitMiddleware(
+            tool_name="search",
+            thread_limit=5,
+            run_limit=3,
+        ),
+    ],
+)
+```
+
+### `ModelFallbackMiddleware`
+
+```python
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[],
+    middleware=[
+        ModelFallbackMiddleware(
+            "gpt-5.4-mini",
+            "claude-sonnet-4-6",
+        ),
+    ],
+)
+```
+
+### `ModelRetryMiddleware`
+
+```python
+agent = create_agent(
+    model="gpt-6.1-sol",
+    tools=[search_tool, database_tool],
+    middleware=[
+        ModelRetryMiddleware(
+            max_retries=3,
+            backoff_factor=2.0,
+            initial_delay=1.0,
+        ),
+    ],
+)
+```
+
+### `ModelCallLimitMiddleware`
+
+```python
+agent = create_agent(
+    model="gpt-6.1-sol",
+    checkpointer=InMemorySaver(),  # Required for thread limiting
+    tools=[],
+    middleware=[
+        ModelCallLimitMiddleware(
+            thread_limit=10,
+            run_limit=5,
+            exit_behavior="end",
+        ),
+    ],
+)
+
+### `ModelFallbackMiddleware` and `ModelRefusalMiddleware`
+
+```python
+agent = create_agent(
+    model="claude-sonnet-5-5",
+    tools=[],
+    middleware=[
+        ModelFallbackMiddleware("gpt-6.1-sol"),
+        ModelRefusalMiddleware(),
+    ],
+)
+```
+List ModelRefusalMiddleware after ModelFallbackMiddleware so the fallback catches the error and retries on the next model. ModelRetryMiddleware does not retry refusals
+
+** Handling a refusal ** 
+- Catch the error and continue
+    ```python
+    try:
+      agent.invoke({"messages": [{"role": "user", "content": "..."}]}, config)
+    except ModelRefusalError as error:
+      print(error)  # Tell the user the request was refused
+    ```
+- Fall back to another model
+- Reply to the user after fallback
+- Write custom handling
